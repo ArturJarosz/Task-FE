@@ -6,6 +6,8 @@ import { ProjectListShellComponent } from './project-list-shell.component';
 import {provideTestDependencies} from '../../../testing/test-providers';
 import {EMPTY_FILTER} from '../project-filter/project-filter';
 import {Project} from '../../generated/models/project';
+import {ProjectHealth} from '../../generated/models/project-health';
+import {ProjectHealthLevel} from '../../generated/models/project-health-level';
 
 describe('ProjectShellComponent', () => {
   let component: ProjectListShellComponent;
@@ -82,5 +84,51 @@ describe('ProjectShellComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Client: Jan Kowalski');
     component.onClearFilters();
     expect(component.$filteredProjects().length).toBe(3);
+  });
+
+  describe('health', () => {
+    const health: ProjectHealth[] = [
+      {projectId: 1, level: ProjectHealthLevel.NOT_CHECKED, checks: []},
+      {projectId: 2, level: ProjectHealthLevel.NO_ISSUES, checks: []},
+      {projectId: 3, level: ProjectHealthLevel.PROBLEMS, checks: []}
+    ];
+    const ids = () => component.$pagedProjects().map(project => project.id);
+
+    // The health comes with each project
+    function flushProjectsWithHealth(): void {
+      httpTesting.match(request => request.url.endsWith('/projects'))
+        .forEach(request => request.flush(projects.map((project, index) => ({...project, health: health[index]}))));
+      fixture.detectChanges();
+    }
+
+    it('comes with the projects, not from a request of its own', () => {
+      flushProjectsWithHealth();
+      expect(httpTesting.match(request => request.url.includes('/health')).length).toBe(0);
+    });
+
+    it('sorts the worst first, and projects not checked last both ways', () => {
+      flushProjectsWithHealth();
+      component.onSortChange({field: 'health', order: 1});
+      expect(ids()).toEqual([3, 2, 1]);
+      component.onSortChange({field: 'health', order: -1});
+      expect(ids()).toEqual([2, 3, 1]);
+    });
+
+    it('filters by level', () => {
+      flushProjectsWithHealth();
+      component.onFilterChange({...EMPTY_FILTER, healthLevels: [ProjectHealthLevel.PROBLEMS, ProjectHealthLevel.NO_ISSUES]});
+      fixture.detectChanges();
+      expect(ids()).toEqual([2, 3]);
+      expect(fixture.nativeElement.textContent).toContain('Health: Problems, No issues');
+    });
+
+    it('leaves the list working for projects without health', () => {
+      flushProjects();
+      component.onFilterChange({...EMPTY_FILTER, healthLevels: [ProjectHealthLevel.PROBLEMS]});
+      component.onSortChange({field: 'health', order: 1});
+      fixture.detectChanges();
+      expect(ids()).toEqual([1, 2, 3]);
+      expect(fixture.nativeElement.querySelector('[aria-label="Health unavailable"]')).not.toBeNull();
+    });
   });
 });

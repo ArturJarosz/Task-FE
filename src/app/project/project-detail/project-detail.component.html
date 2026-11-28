@@ -79,6 +79,8 @@
                                 <app-field class="sm:col-span-2 lg:col-span-3" label="Note" [value]="project.note" emptyText="No note yet"/>
                             </div>
                         </section>
+                        <app-project-health-card [projectId]="project.id!" [health]="project.health"
+                                                 (editContract)="onEditContract()"/>
                     </div>
                     <!-- Side column -->
                     <div class="flex flex-col gap-gutter">

@@ -1,0 +1,25 @@
+<!-- autoHide off: the details stay open while the pointer is on them -->
+@if ($checked()) {
+    <p-tag class="min-h-7 rounded-md focus-visible:outline-none focus-visible:shadow-focus-ring" [icon]="$level().icon"
+           [value]="$count() ? '' + $count() : ''" [severity]="statusSeverity($levelCode())" styleClass="app-num"
+           tabindex="0" role="img" [attr.aria-label]="$label()" [pTooltip]="details" tooltipPosition="left"
+           tooltipEvent="both" [autoHide]="false" tooltipStyleClass="app-details-tooltip"/>
+} @else {
+    <i class="pi pi-minus rounded-md p-2 text-gray-500 focus-visible:outline-none focus-visible:shadow-focus-ring"
+       tabindex="0" role="img" [attr.aria-label]="$label()" [pTooltip]="$uncheckedText()" tooltipPosition="left"
+       tooltipEvent="both"></i>
+}
+
+<ng-template #details>
+    <div class="app-tooltip-title flex items-center justify-between gap-4">
+        Project health
+        <app-project-health-tag [health]="health()"/>
+    </div>
+    <div class="divide-y divide-gray-100">
+        @for (issue of $issues(); track issue.type) {
+            <app-project-health-check class="py-2 first:pt-0 last:pb-0" [check]="issue"/>
+        } @empty {
+            <div>{{ $passedText() }}</div>
+        }
+    </div>
+</ng-template>

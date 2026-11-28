@@ -5,6 +5,7 @@ import {rxMethod} from "@ngrx/signals/rxjs-interop";
 import {catchError, concatMap, EMPTY, of, pipe, switchMap, tap} from "rxjs";
 import {ProjectRestService} from "../rest/project-rest.service";
 import {computed, inject} from "@angular/core";
+import {format} from "date-fns";
 import {MessageService} from "primeng/api";
 import {MessageSeverity} from "../../shared/message";
 import {runSave} from "../../shared/utils/save-utils";
@@ -22,6 +23,10 @@ export interface ProjectState extends AppState {
     projectNeedsRefresh: boolean,
     projectLoadFailed: boolean,
     projectsLoadFailed: boolean,
+    // Day the project and the list were loaded on: they carry each project's health, which the backend works out for
+    // that day, so they load again on a later day
+    projectLoadedOn: string | null,
+    projectsLoadedOn: string | null,
     // The project's details are being saved
     saving: boolean,
 }
@@ -35,8 +40,12 @@ export const initialState: ProjectState = {
     projectNeedsRefresh: true,
     projectLoadFailed: false,
     projectsLoadFailed: false,
+    projectLoadedOn: null,
+    projectsLoadedOn: null,
     saving: false,
 }
+
+const today = () => format(new Date(), 'yyyy-MM-dd');
 
 export const ProjectStore = signalStore(
     {providedIn: 'root'},
@@ -59,6 +68,12 @@ export const ProjectStore = signalStore(
             clientStore.setClientsNeedRefresh();
             architectStore.setArchitectsNeedRefresh();
         },
+        // Contracts, stages, installments, logged time and supervision visits change a project's health, which the
+        // project and the list carry, so the stores of those call this after a change
+        setProjectHealthNeedsRefresh(): void {
+            patchState(store, {projectNeedsRefresh: true});
+            this.setProjectsNeedRefresh();
+        },
     })),
     withMethods((store, projectRestService = inject(ProjectRestService), messageService = inject(MessageService),
                  financialDataStore = inject(FinancialDataStore)) => ({
@@ -76,10 +91,12 @@ export const ProjectStore = signalStore(
             pipe(
                 tap(() => patchState(store, {projectLoadFailed: false})),
                 switchMap(() => {
-                    if (store.projectNeedsRefresh()) {
+                    if (store.projectNeedsRefresh() || store.projectLoadedOn() !== today()) {
+                        const loadedOn = today();
                         return projectRestService.getProject(store.projectId()!)
                             .pipe(
-                                tap(project => patchState(store, {project: project, projectNeedsRefresh: false})),
+                                tap(project => patchState(store,
+                                    {project: project, projectNeedsRefresh: false, projectLoadedOn: loadedOn})),
                                 // The REST service already shows the error toast; keep the stream alive for the next load
                                 catchError(() => {
                                     patchState(store, {projectLoadFailed: true});
@@ -95,10 +112,12 @@ export const ProjectStore = signalStore(
             pipe(
                 tap(() => patchState(store, {projectsLoadFailed: false})),
                 switchMap(() => {
-                    if (store.projectsNeedRefresh()) {
+                    if (store.projectsNeedRefresh() || store.projectsLoadedOn() !== today()) {
+                        const loadedOn = today();
                         return projectRestService.getProjects()
                             .pipe(
-                                tap(projects => patchState(store, {projects: projects, projectsNeedRefresh: false})),
+                                tap(projects => patchState(store,
+                                    {projects: projects, projectsNeedRefresh: false, projectsLoadedOn: loadedOn})),
                                 // The REST service already shows the error toast; keep the stream alive for the next load
                                 catchError(() => {
                                     patchState(store, {projectsLoadFailed: true});

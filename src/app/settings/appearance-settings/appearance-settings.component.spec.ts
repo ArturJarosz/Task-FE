@@ -1,5 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
+import {FontSize} from '../../generated/models/font-size';
 import {AppearanceSettingsComponent} from './appearance-settings.component';
 import {provideTestDependencies} from '../../../testing/test-providers';
 import {SystemParameter} from '../../generated/models/system-parameter';
@@ -27,6 +28,7 @@ describe('AppearanceSettingsComponent', () => {
 
     afterEach(() => {
         themeService.setMode('light');
+        themeService.setFontSize(FontSize.LARGE);
         themeService.setBrandColor('#415cc8');
     });
 
@@ -35,6 +37,16 @@ describe('AppearanceSettingsComponent', () => {
 
         expect(themeService.$mode()).toBe('dark');
         expect(component.$darkMode()).toBeTrue();
+    });
+
+    it('should switch the font size to normal and show it in the dropdown', async () => {
+        component.onFontSizeChange(FontSize.NORMAL);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(themeService.$fontSize()).toBe(FontSize.NORMAL);
+        expect(fixture.nativeElement.querySelector('p-select .p-select-label').textContent.trim()).toBe('Normal');
     });
 
     it('should preview a valid color and save it normalized', () => {

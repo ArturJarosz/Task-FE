@@ -16,7 +16,7 @@ export interface UpdateUserRoles$Params {
  * A unique identifier of the user
  */
   userId: number;
-
+  
     /**
      * Roles the user should have
      */

@@ -1,9 +1,9 @@
 <ng-template #tag>
-    <!-- The label is projected so the arrow can follow it; p-tag's own empty label is hidden -->
-    <p-tag [severity]="severity" styleClass="[&_.p-tag-label:empty]:hidden">
+    <!-- The label is projected so the arrow can follow it; p-tag's own empty label is hidden (styles.css) -->
+    <p-tag [severity]="severity">
         <i [class]="text.icon + ' text-xs'" aria-hidden="true"></i>
         <span class="group-hover:underline">{{ text.label }}</span>
-        <i [class]="(checking ? 'pi pi-spinner pi-spin' : 'pi pi-arrow-right') + ' text-[10px]'" aria-hidden="true"></i>
+        <i [class]="(checking ? 'pi pi-spinner pi-spin' : 'pi pi-arrow-right') + ' text-xs'" aria-hidden="true"></i>
     </p-tag>
 </ng-template>
 @if (text.action === 'settings') {

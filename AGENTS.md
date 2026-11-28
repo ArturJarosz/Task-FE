@@ -118,6 +118,9 @@ Key patterns:
 - A store whose list shows data owned by another store is marked stale by that store: `ProjectStore.setProjectsNeedRefresh()`
   also marks the client and architect lists, which show project counts and values. Pages call `loadX()` on open and
   never set the flag themselves, so an unchanged list comes from the store
+- A project and the project list carry each project's health, which changes with contracts, stages, installments,
+  logged time and supervision visits: those stores call `ProjectStore.setProjectHealthNeedsRefresh()`, and
+  `ProjectStore` loads a project or the list again on a later day, as health depends on the date
 - `FinancialDataStore.setProjectFinancialDataNeedsUpdate()` means money changed, and also marks the financial report
   and the dashboard's report stale (so does saving a tax rate in Settings), so every store change affecting income or expenses calls it. Opening another project uses
   `setProjectSummaryNeedsRefresh()` instead, which leaves the report cached

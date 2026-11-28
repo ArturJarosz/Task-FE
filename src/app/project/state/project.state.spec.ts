@@ -88,4 +88,28 @@ describe('ProjectStore', () => {
         expect(afterSave).toHaveBeenCalled();
         expect(store.saving()).toBeFalse();
     });
+
+    it('should load the projects again on a later day, as they carry the health of that day', () => {
+        const isList = (request: {url: string, method: string}) => request.method === 'GET' && request.url.endsWith('/projects');
+        store.loadProjects({});
+        httpTesting.expectOne(isList).flush([]);
+        store.loadProjects({});
+        httpTesting.expectNone(isList);
+
+        jasmine.clock().install();
+        jasmine.clock().mockDate(new Date(Date.now() + 24 * 60 * 60 * 1000));
+        try {
+            store.loadProjects({});
+            httpTesting.expectOne(isList).flush([]);
+        } finally {
+            jasmine.clock().uninstall();
+        }
+    });
+
+    it('should mark the project and every list stale when its health changes', () => {
+        store.setProjectHealthNeedsRefresh();
+
+        expect(store.projectNeedsRefresh()).toBeTrue();
+        expectListsStale();
+    });
 });

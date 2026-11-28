@@ -1,4 +1,5 @@
 import {Installment} from "../../../generated/models/installment";
+import {ProjectStore} from "../../../project/state/project.state";
 import {patchState, signalStore, withComputed, withMethods, withState} from "@ngrx/signals";
 import {rxMethod} from "@ngrx/signals/rxjs-interop";
 import {catchError, EMPTY, Observable, of, pipe, switchMap, tap} from "rxjs";
@@ -50,7 +51,9 @@ export const InstallmentStore = signalStore(
             ? null : !!installmentProjectData().hasDeposit)
     })),
     withMethods((store, installmentRestService = inject(InstallmentRestService),
-                 financialDataStore = inject(FinancialDataStore), messageService = inject(MessageService)) => ({
+                 financialDataStore = inject(FinancialDataStore), messageService = inject(MessageService),
+                 // Installments change the health the project and the list show
+                 projectStore = inject(ProjectStore)) => ({
         setInstallmentId(installmentId: number) {
             if (store.installmentId() !== installmentId) {
                 this.setInstallmentNeedsRefresh();
@@ -106,6 +109,7 @@ export const InstallmentStore = signalStore(
                                     installmentsNeedRefresh: true
                                 });
                                 financialDataStore.setProjectFinancialDataNeedsUpdate();
+                                projectStore.setProjectHealthNeedsRefresh();
                                 messageService.add({
                                     severity: MessageSeverity.SUCCESS,
                                     summary: `New installment created`,
@@ -162,6 +166,7 @@ export const InstallmentStore = signalStore(
                         tap(saved => {
                             patchState(store, {installment: saved, installmentsNeedRefresh: true, installmentNeedsRefresh: false});
                             financialDataStore.setProjectFinancialDataNeedsUpdate();
+                            projectStore.setProjectHealthNeedsRefresh();
                             messageService.add({
                                 severity: MessageSeverity.SUCCESS,
                                 summary: `${isDeposit(saved) ? 'Deposit' : 'Installment'} ${paymentDate ? 'paid' : 'updated'}`,

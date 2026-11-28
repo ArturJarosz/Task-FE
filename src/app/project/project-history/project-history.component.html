@@ -38,7 +38,7 @@
                     <ul class="list-none m-0 p-0">
                         @for (entry of day.entries; track entryKey(entry)) {
                             <li class="flex gap-3 py-2">
-                                <span class="app-avatar w-7 h-7 text-[0.6875rem] bg-brand-50 text-brand-600" aria-hidden="true">
+                                <span class="app-avatar w-7 h-7 text-xs bg-brand-50 text-brand-600" aria-hidden="true">
                                     {{ entry.author ? initials(entry.author.username) : '?' }}
                                 </span>
                                 <div class="flex-1 min-w-0">
@@ -75,7 +75,7 @@
                                                                     (click)="toggleNote(entry)">{{ noteShown(entry) ? 'Hide' : 'Show' }}</button>
                                                         } @else {
                                                             <ng-container *ngTemplateOutlet="value; context: {$implicit: change.oldValue, entry: entry, change: change, old: true}"/>
-                                                            <i class="pi pi-arrow-right text-[0.625rem] text-gray-400" aria-hidden="true"></i>
+                                                            <i class="pi pi-arrow-right text-xs text-gray-400" aria-hidden="true"></i>
                                                             <span class="sr-only">changed to</span>
                                                             <ng-container *ngTemplateOutlet="value; context: {$implicit: change.newValue, entry: entry, change: change, old: false}"/>
                                                         }

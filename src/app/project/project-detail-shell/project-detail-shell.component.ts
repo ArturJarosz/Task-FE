@@ -48,6 +48,7 @@ export class ProjectDetailShellComponent implements OnInit {
     $timeSummaryLoading: Signal<boolean> = this.timeSummaryStore.timeSummaryLoading;
     $timeSummaryLoadFailed: Signal<boolean> = this.timeSummaryStore.timeSummaryLoadFailed;
 
+
     constructor(private route: ActivatedRoute,
                 private router: Router,
                 private confirmationService: ConfirmationService) {
@@ -76,6 +77,7 @@ export class ProjectDetailShellComponent implements OnInit {
         this.projectId = Number(maybeProjectId);
         this.view = this.route.snapshot.data['view'] ?? 'overview';
         this.projectStore.setProjectId(this.projectId);
+        // Loads it when it is stale or from an earlier day, as it carries the project's health
         this.projectStore.loadProject({});
         // The effect above loads them once the project is set
         this.installmentStore.setProjectId(this.projectId);

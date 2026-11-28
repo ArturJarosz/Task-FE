@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, effect, inject, signal, Signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, signal, Signal, untracked} from '@angular/core';
 import {toSignal} from "@angular/core/rxjs-interop";
 import {ActivatedRoute, Router} from "@angular/router";
 import {map} from "rxjs";
@@ -6,6 +6,7 @@ import {startOfDay} from "date-fns";
 import {updateAtMidnight} from "../../shared/utils/date-utils";
 import {ProjectStore} from "../state";
 import {ConfigurationStore} from "../../shared/configuration/state";
+import {healthSortValue} from "../../project-health/model/project-health-texts";
 import {Project} from "../../generated/models/project";
 import {ProjectStatus} from "../../generated/models/project-status";
 import {ConfigurationEntry} from "../../generated/models/configuration-entry";
@@ -121,7 +122,8 @@ export class ProjectListShellComponent {
         projectTypes: this.$projectTypes(), contractStatuses: this.$contractStatuses()
     }));
     // The projects the Filter popover lets through; the status segments split these
-    readonly $matchingProjects = computed(() => (this.$projects() ?? []).filter(project => matchesFilter(project, this.$filter(), this.$today())));
+    readonly $matchingProjects = computed(() => (this.$projects() ?? []).filter(project =>
+        matchesFilter(project, this.$filter(), this.$today(), project.health?.level)));
 
     readonly $segment = computed(() => this.$segments().find(segment => segment.key === this.$segmentKey()) ?? this.$segments()[0]);
     readonly $filteredProjects = computed(() => this.$matchingProjects().filter(project => inSegment(project, this.$segment())));
@@ -161,11 +163,15 @@ export class ProjectListShellComponent {
 
     constructor(private confirmationService: ConfirmationService) {
         this.configurationStore.loadConfiguration({});
-        updateAtMidnight(() => this.$today.set(startOfDay(new Date())));
+        updateAtMidnight(() => {
+            this.$today.set(startOfDay(new Date()));
+            // The store loads the projects again on a new day, for their health
+            this.projectStore.loadProjects({});
+        });
+        // On open (the store loads the projects when they are stale or from an earlier day) and after every change
         effect(() => {
-            if (this.$projectsNeedRefresh()) {
-                this.projectStore.loadProjects({})
-            }
+            this.$projectsNeedRefresh();
+            untracked(() => this.projectStore.loadProjects({}));
         });
         // Keep the page in range when projects are removed
         effect(() => {
@@ -190,6 +196,8 @@ export class ProjectListShellComponent {
                 return architectName(project.architect);
             case 'status':
                 return resolveLabel(project.status, this.$projectStatuses());
+            case 'health':
+                return healthSortValue(project.health);
             case 'value':
                 return project.contract?.offerValue;
             default:

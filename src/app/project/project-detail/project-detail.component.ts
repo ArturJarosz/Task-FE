@@ -21,6 +21,7 @@ import {clientDisplayName} from "../../client/model/client";
 import {Architect} from "../../generated/models/architect";
 import {Project} from "../../generated/models/project";
 import {Installment} from "../../generated/models/installment";
+import {ProjectHealthCardComponent} from "../../project-health/project-health-card/project-health-card.component";
 import {
     ConfigurationEntry,
     Contract,
@@ -94,7 +95,7 @@ const GAUGE_ARC_LENGTH = Math.PI * 80;
     styleUrls: ['./project-detail.component.less'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [ConnectedEventsComponent, ProjectHistoryComponent, LoadErrorComponent, FieldComponent, PageHeaderComponent, StageListShellComponent, ProjectTimelineComponent, ProjectTimeSummaryComponent, ProjectFinancialDetailShellComponent, SelectModule, DatePickerModule, ButtonModule, InputTextModule, Textarea, TagModule, DialogModule, MenuModule, SkeletonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, CurrencyPipe, DatePipe, TooltipModule, InstallmentPaymentFieldsComponent]
+    imports: [ProjectHealthCardComponent, ConnectedEventsComponent, ProjectHistoryComponent, LoadErrorComponent, FieldComponent, PageHeaderComponent, StageListShellComponent, ProjectTimelineComponent, ProjectTimeSummaryComponent, ProjectFinancialDetailShellComponent, SelectModule, DatePickerModule, ButtonModule, InputTextModule, Textarea, TagModule, DialogModule, MenuModule, SkeletonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, CurrencyPipe, DatePipe, TooltipModule, InstallmentPaymentFieldsComponent]
 })
 export class ProjectDetailComponent implements OnChanges {
     @Input()

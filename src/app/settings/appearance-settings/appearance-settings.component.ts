@@ -14,6 +14,7 @@ import {
 import {FormsModule} from "@angular/forms";
 import {ToggleSwitchModule} from "primeng/toggleswitch";
 import {ColorPickerModule} from "primeng/colorpicker";
+import {SelectModule} from "primeng/select";
 import {InputTextModule} from "primeng/inputtext";
 import {ButtonModule} from "primeng/button";
 import {TagModule} from "primeng/tag";
@@ -21,7 +22,7 @@ import {SkeletonModule} from "primeng/skeleton";
 import {TooltipModule} from "primeng/tooltip";
 import {EmptyStateComponent} from "../../shared";
 import {SystemParameter} from "../../generated/models/system-parameter";
-import {ThemeService} from "../../theme/theme.service";
+import {FontSize, ThemeService} from "../../theme/theme.service";
 import {DEFAULT_BRAND_COLOR, isHexColor, isLowContrastBrandColor, normalizeHexColor} from "../../theme/theme-colors";
 
 @Component({
@@ -29,7 +30,7 @@ import {DEFAULT_BRAND_COLOR, isHexColor, isLowContrastBrandColor, normalizeHexCo
     templateUrl: './appearance-settings.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [FormsModule, ToggleSwitchModule, ColorPickerModule, InputTextModule, ButtonModule, TagModule,
+    imports: [FormsModule, ToggleSwitchModule, ColorPickerModule, SelectModule, InputTextModule, ButtonModule, TagModule,
         SkeletonModule, TooltipModule, EmptyStateComponent]
 })
 export class AppearanceSettingsComponent implements OnChanges, OnDestroy {
@@ -49,6 +50,11 @@ export class AppearanceSettingsComponent implements OnChanges, OnDestroy {
     retry = new EventEmitter<void>();
 
     readonly $darkMode = this.themeService.$dark;
+    readonly $fontSize = this.themeService.$fontSize;
+    readonly fontSizes: { value: FontSize, label: string }[] = [
+        {value: FontSize.NORMAL, label: 'Normal'},
+        {value: FontSize.LARGE, label: 'Large'}
+    ];
 
     // What the user typed or picked; shown across the app as a preview until saved or cancelled
     readonly $draftColor = signal('');
@@ -83,6 +89,10 @@ export class AppearanceSettingsComponent implements OnChanges, OnDestroy {
 
     onDarkModeChange(dark: boolean): void {
         this.themeService.setMode(dark ? 'dark' : 'light');
+    }
+
+    onFontSizeChange(fontSize: FontSize): void {
+        this.themeService.setFontSize(fontSize);
     }
 
     onDraftChange(value: string): void {

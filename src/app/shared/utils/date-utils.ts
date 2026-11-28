@@ -1,5 +1,6 @@
 import {format} from "date-fns-tz";
-import {addDays, startOfDay} from "date-fns";
+import {addDays, differenceInCalendarDays, parseISO, startOfDay} from "date-fns";
+import {plural} from "./label-utils";
 import {ChangeDetectorRef, DestroyRef, inject, NgZone} from "@angular/core";
 
 // Runs `update` once a new day has started, while the component lives, then marks it for check, so a view that shows
@@ -53,4 +54,25 @@ export function toLocalDateTimeString(date?: Date): string | undefined {
 
 export function toDateIfExists(maybeDate?: string) {
     return maybeDate ? new Date(maybeDate) : undefined;
+}
+
+// "today", "tomorrow", "in 3 days", "yesterday", "3 days ago"
+export function relativeDayLabel(date: Date, today: Date): string {
+    const days = differenceInCalendarDays(date, today);
+    if (days === 0) {
+        return 'today';
+    }
+    if (days === 1) {
+        return 'tomorrow';
+    }
+    if (days === -1) {
+        return 'yesterday';
+    }
+    return days > 0 ? `in ${plural(days, 'day')}` : `${plural(-days, 'day')} ago`;
+}
+
+// "18.11.2026" from a local day such as "2026-11-18", read with parseISO, never as UTC midnight (a day early west of
+// UTC); empty for no date
+export function formatDay(date: string | null | undefined): string {
+    return date ? format(parseISO(date), 'dd.MM.yyyy') : '';
 }

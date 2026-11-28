@@ -5,6 +5,7 @@ import { Architect } from '../models/architect';
 import { Client } from '../models/client';
 import { Contract } from '../models/contract';
 import { Cost } from '../models/cost';
+import { ProjectHealth } from '../models/project-health';
 import { ProjectStatus } from '../models/project-status';
 import { Stage } from '../models/stage';
 import { Supervision } from '../models/supervision';
@@ -16,6 +17,11 @@ export interface Project {
   createdDateTime?: string;
   deadLine?: string;
   endDate?: string;
+
+  /**
+   * Health of the project, sent with a project and with the list of projects
+   */
+  health?: ProjectHealth;
   id?: number;
   lastModifiedDateTime?: string;
   name?: string;

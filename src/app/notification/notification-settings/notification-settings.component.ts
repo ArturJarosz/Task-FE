@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, effect, input, output, signal} from "@angular/core";
+import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, output} from "@angular/core";
 import {FormsModule} from "@angular/forms";
 import {ButtonModule} from "primeng/button";
 import {ChipModule} from "primeng/chip";
@@ -10,6 +10,9 @@ import {NotificationSetting} from "../../generated/models/notification-setting";
 import {NotificationType} from "../../generated/models/notification-type";
 import {EmptyStateComponent} from "../../shared/empty-state/empty-state.component";
 import {NOTIFICATION_TYPE_TEXTS} from "../model/notification-display";
+import {SettingsActionsComponent} from "../../shared/settings-actions/settings-actions.component";
+import {settingsDraft} from "../../shared/utils/settings-draft";
+import {daysSuffix, plural} from "../../shared/utils/label-utils";
 
 export const MAX_DAYS_BEFORE = 30;
 export const MAX_REMINDERS = 5;
@@ -28,7 +31,7 @@ interface SettingRow {
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormsModule, ButtonModule, ChipModule, InputNumberModule, SkeletonModule, ToggleSwitchModule, TooltipModule,
-        EmptyStateComponent]
+        EmptyStateComponent, SettingsActionsComponent]
 })
 export class NotificationSettingsComponent {
     readonly settings = input.required<NotificationSetting[]>();
@@ -41,11 +44,14 @@ export class NotificationSettingsComponent {
 
     readonly maxDaysBefore = MAX_DAYS_BEFORE;
     readonly maxReminders = MAX_REMINDERS;
-    readonly draft = signal<NotificationSetting[]>([]);
-    // The type whose new reminder is being typed, in place of its add button
-    readonly addingType = signal<NotificationType | null>(null);
-    // Days typed for each type, not added yet
-    private readonly typedDays = signal<Partial<Record<string, number | null>>>({});
+    protected readonly daysSuffix = daysSuffix;
+    private readonly editor = settingsDraft(this.settings);
+    readonly draft = this.editor.draft;
+    // The type whose new reminder is being typed, in place of its add button; saved or reloaded settings end it
+    readonly addingType = linkedSignal<NotificationSetting[], NotificationType | null>({source: this.settings, computation: () => null});
+    // Days typed for each type, not added yet; dropped with the draft
+    private readonly typedDays = linkedSignal<NotificationSetting[], Partial<Record<string, number | null>>>(
+        {source: this.settings, computation: () => ({})});
 
     readonly $rows = computed(() => this.draft().map((setting): SettingRow => ({
         setting,
@@ -60,17 +66,8 @@ export class NotificationSettingsComponent {
         return this.canAdd(setting) && days !== null
             ? {...setting, daysBefore: withReminder(setting.daysBefore ?? [], days)} : setting;
     }));
-    readonly $changed = computed(() => JSON.stringify(this.$toSave()) !== JSON.stringify(this.settings()));
+    readonly $changed = computed(() => this.editor.differs(this.$toSave()));
     readonly $invalid = computed(() => this.$toSave().some(setting => !!setting.enabled && !setting.daysBefore?.length));
-
-    constructor() {
-        // Saved or reloaded settings replace what was being edited
-        effect(() => {
-            this.draft.set(this.settings().map(setting => ({...setting})));
-            this.typedDays.set({});
-            this.addingType.set(null);
-        });
-    }
 
     setEnabled(type: NotificationType | undefined, enabled: boolean): void {
         this.update(type, {enabled});
@@ -138,13 +135,13 @@ export class NotificationSettingsComponent {
     }
 
     cancel(): void {
-        this.draft.set(this.settings().map(setting => ({...setting})));
+        this.editor.reset();
         this.typedDays.set({});
         this.addingType.set(null);
     }
 
     private update(type: NotificationType | undefined, change: Partial<NotificationSetting>): void {
-        this.draft.update(settings => settings.map(setting => setting.type === type ? {...setting, ...change} : setting));
+        this.editor.update(type, change);
     }
 }
 
@@ -158,5 +155,5 @@ export function reminderShortLabel(days: number): string {
     if (days === 0) {
         return 'On the day';
     }
-    return days === 1 ? '1 day' : `${days} days`;
+    return plural(days, 'day');
 }

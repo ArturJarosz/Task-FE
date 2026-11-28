@@ -1,5 +1,7 @@
 import {endOfMonth, format, startOfMonth} from "date-fns";
 import {Architect, Client, ClientType, ConfigurationEntry, Contract, ContractStatus, Project} from "../../generated/models";
+import {ProjectHealthLevel} from "../../generated/models/project-health-level";
+import {HEALTH_LEVELS} from "../../project-health/model/project-health-texts";
 import {resolveLabel} from "../../shared/utils/label-utils";
 import {earliest, isDate, latest, spanOf, TimelineScale, toDay} from "../timeline/timeline-scale";
 
@@ -11,6 +13,7 @@ export interface ProjectFilter {
     // ids of project types, as in the configuration entries
     types: string[];
     contractStatuses: ContractStatus[];
+    healthLevels: ProjectHealthLevel[];
     // Months picked in the period range: [first, last]; the last is null while only one month is picked
     period: (Date | null)[] | null;
     pastDeadlineOnly: boolean;
@@ -22,6 +25,7 @@ export const EMPTY_FILTER: ProjectFilter = {
     architectId: null,
     types: [],
     contractStatuses: [],
+    healthLevels: [],
     period: null,
     pastDeadlineOnly: false,
 };
@@ -81,6 +85,7 @@ export function activeFilters(filter: ProjectFilter): (keyof ProjectFilter)[] {
     if (filter.architectId != null) on.push('architectId');
     if (filter.types.length) on.push('types');
     if (filter.contractStatuses.length) on.push('contractStatuses');
+    if (filter.healthLevels.length) on.push('healthLevels');
     if (periodRange(filter)) on.push('period');
     if (filter.pastDeadlineOnly) on.push('pastDeadlineOnly');
     return on;
@@ -118,7 +123,8 @@ export function projectInterval(project: Project, today: Date): { from: Date, to
     return {from: earliest(dates)!, to: latest(open ? [...dates, today] : dates)!};
 }
 
-export function matchesFilter(project: Project, filter: ProjectFilter, today: Date): boolean {
+// Without a level (the health is loading or failed to load) the health filter lets the project through
+export function matchesFilter(project: Project, filter: ProjectFilter, today: Date, healthLevel?: ProjectHealthLevel): boolean {
     let search = filter.search.trim().toLocaleLowerCase('pl');
     if (search && !(project.name ?? '').toLocaleLowerCase('pl').includes(search)) {
         return false;
@@ -134,6 +140,9 @@ export function matchesFilter(project: Project, filter: ProjectFilter, today: Da
     }
     let contractStatus = project.contract?.status;
     if (filter.contractStatuses.length && (!contractStatus || !filter.contractStatuses.includes(contractStatus))) {
+        return false;
+    }
+    if (filter.healthLevels.length && healthLevel && !filter.healthLevels.includes(healthLevel)) {
         return false;
     }
     let period = periodRange(filter);
@@ -159,6 +168,8 @@ export function filterChips(filter: ProjectFilter, labels: FilterLabels): Filter
                 return `Type: ${filter.types.map(type => resolveLabel(type, labels.projectTypes)).join(', ')}`;
             case 'contractStatuses':
                 return `Contract status: ${filter.contractStatuses.map(status => resolveLabel(status, labels.contractStatuses)).join(', ')}`;
+            case 'healthLevels':
+                return `Health: ${filter.healthLevels.map(level => HEALTH_LEVELS[level].label).join(', ')}`;
             case 'period': {
                 let period = periodRange(filter)!;
                 return `Period: ${format(period.from, 'MM.yyyy')} – ${format(period.to, 'MM.yyyy')}`;

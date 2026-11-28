@@ -213,6 +213,14 @@ export type { UpdateTimeEntry$Params as UpdateTimeEntry$Params } from './fn/time
 export { updateTimeEntry as updateTimeEntry } from './fn/time-entry/update-time-entry';
 export type { DeleteTimeEntry$Params as DeleteTimeEntry$Params } from './fn/time-entry/delete-time-entry';
 export { deleteTimeEntry as deleteTimeEntry } from './fn/time-entry/delete-time-entry';
+export type { GetProjectsHealth$Params as GetProjectsHealth$Params } from './fn/project-health/get-projects-health';
+export { getProjectsHealth as getProjectsHealth } from './fn/project-health/get-projects-health';
+export type { GetProjectHealth$Params as GetProjectHealth$Params } from './fn/project-health/get-project-health';
+export { getProjectHealth as getProjectHealth } from './fn/project-health/get-project-health';
+export type { GetProjectHealthSettings$Params as GetProjectHealthSettings$Params } from './fn/project-health/get-project-health-settings';
+export { getProjectHealthSettings as getProjectHealthSettings } from './fn/project-health/get-project-health-settings';
+export type { UpdateProjectHealthSettings$Params as UpdateProjectHealthSettings$Params } from './fn/project-health/update-project-health-settings';
+export { updateProjectHealthSettings as updateProjectHealthSettings } from './fn/project-health/update-project-health-settings';
 export type { CreateSupervision$Params as CreateSupervision$Params } from './fn/supervision/create-supervision';
 export { createSupervision as createSupervision } from './fn/supervision/create-supervision';
 export type { GetSupervision$Params as GetSupervision$Params } from './fn/supervision/get-supervision';

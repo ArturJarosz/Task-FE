@@ -15,7 +15,7 @@ export interface UpdateRole$Params {
  * A unique identifier of the role
  */
   roleId: number;
-
+  
     /**
      * Data of updated role
      */

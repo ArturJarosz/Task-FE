@@ -3,6 +3,7 @@ import './chart-tooltip';
 import {ChangeDetectorRef, effect, inject, untracked} from "@angular/core";
 import {ThemeService} from "../../theme/theme.service";
 import {toTimeZoneString} from "./date-utils";
+import {formatPln} from "./money-utils";
 
 // Shared look of the income/expense bar charts on the dashboard and the financial report
 
@@ -13,7 +14,6 @@ const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
 // Tooltip lines that start each stack of a stacked chart (the dataset's `stack`), so income and expenses read apart
 const STACK_LABELS: Record<string, string> = {income: 'INCOME', expense: 'EXPENSES'};
 
-const PLN = new Intl.NumberFormat('pl-PL', {style: 'currency', currency: 'PLN', minimumFractionDigits: 2});
 const PLN_SHORT = new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 0});
 
 // Value of a CSS custom property from the @theme block in styles.css
@@ -21,13 +21,21 @@ export function cssColor(variable: string): string {
     return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
 }
 
-// Runs `rebuild` now and again whenever the theme repaints (dark mode, brand color): charts copy the CSS colors when
-// built, so they would keep the old ones. Call it in a constructor (it needs the component's injection context).
+// Size in pixels of a text size token from the @theme block in styles.css (--text-xs), which the font size setting
+// changes
+export function cssTextSize(variable: string): number {
+    const root = getComputedStyle(document.documentElement);
+    return parseFloat(root.getPropertyValue(variable)) * parseFloat(root.fontSize);
+}
+
+// Runs `rebuild` now and again whenever the theme repaints (dark mode, brand color, font size): charts copy the CSS
+// colors and sizes when built, so they would keep the old ones. Call it in a constructor (it needs the component's
+// injection context).
 export function rebuildOnThemeChange(rebuild: () => void): void {
     const themeService = inject(ThemeService);
     const changeDetector = inject(ChangeDetectorRef);
     effect(() => {
-        themeService.$appliedColors();
+        themeService.$appliedTheme();
         untracked(rebuild);
         changeDetector.markForCheck();
     });
@@ -151,8 +159,8 @@ export function closeBarSpacing(barsPerPeriod: number, maxBarWidth: number, gap:
 export function barChartOptions(stacked: boolean, currentIndex: () => number = () => -1): any {
     const tick = cssColor('--color-gray-500');
     const today = cssColor('--color-today');
-    // The app's text-xs (14px), the size of the labels around the project timeline
-    const font = {family: 'Outfit, system-ui, sans-serif', size: 14};
+    // The app's text-xs (14px, 12px with the Normal font size), the size of the labels around the project timeline
+    const font = {family: 'Outfit, system-ui, sans-serif', size: cssTextSize('--text-xs')};
     return {
         maintainAspectRatio: false,
         interaction: {mode: 'index', intersect: false},
@@ -178,7 +186,7 @@ export function barChartOptions(stacked: boolean, currentIndex: () => number = (
                         ? items[0].chart.data.titles?.[items[0].dataIndex] ?? items[0].label : '',
                     beforeLabel: (context: any) => stackLabelLines(context),
                     // As drawn: expenses are already positive (expenseAmount), a correction stays negative
-                    label: (context: any) => `${context.dataset.label}: ${PLN.format(context.raw as number)}`
+                    label: (context: any) => `${context.dataset.label}: ${formatPln(context.raw as number)}`
                 }
             }
         },

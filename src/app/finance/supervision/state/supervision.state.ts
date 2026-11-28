@@ -99,6 +99,8 @@ export const SupervisionStore = signalStore(
                         .pipe(
                             tap(supervision => {
                                 financialDataStore.setProjectFinancialDataNeedsUpdate();
+                                // Visits count as work for the health the project and the list show
+                                projectStore.setProjectHealthNeedsRefresh();
                                 patchState(store, {supervision: supervision, supervisionNeedsRefresh: true});
                                 messageService.add({
                                     severity: MessageSeverity.INFO,
@@ -141,6 +143,8 @@ export const SupervisionStore = signalStore(
                                     detail: `New supervision visit created successfully.`
                                 });
                                 financialDataStore.setProjectFinancialDataNeedsUpdate();
+                                // Visits count as work for the health the project and the list show
+                                projectStore.setProjectHealthNeedsRefresh();
                             }),
                             catchError(() => EMPTY)
                         );
@@ -184,6 +188,8 @@ export const SupervisionStore = signalStore(
                                     detail: `Supervision visit updated successfully.`
                                 });
                                 financialDataStore.setProjectFinancialDataNeedsUpdate();
+                                // Visits count as work for the health the project and the list show
+                                projectStore.setProjectHealthNeedsRefresh();
                             }),
                             catchError(() => EMPTY)
                         );

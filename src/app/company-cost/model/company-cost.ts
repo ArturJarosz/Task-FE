@@ -1,3 +1,4 @@
+import {formatDay} from "../../shared/utils/date-utils";
 import {format, parseISO, startOfMonth} from "date-fns";
 import {CompanyCost} from "../../generated/models/company-cost";
 import {CompanyCostKind} from "../../generated/models/company-cost-kind";
@@ -48,7 +49,7 @@ export function monthLabel(isoDate: string | undefined | null): string {
 // "From 03.2024", "01.2025 – 06.2026", or the date of a one-time cost
 export function periodLabel(companyCost: CompanyCost): string {
     if (!isRecurring(companyCost)) {
-        return companyCost.date ? format(parseISO(companyCost.date), 'dd.MM.yyyy') : '';
+        return formatDay(companyCost.date);
     }
     return companyCost.endMonth
         ? `${monthLabel(companyCost.startMonth)} – ${monthLabel(companyCost.endMonth)}`

@@ -39,7 +39,7 @@
                             <!-- Enter or leaving the field adds the days; Escape drops them -->
                             <p-inputnumber [ngModel]="newDays(row.setting)" (ngModelChange)="setNewDays(row.setting, $event)"
                                            [min]="0" [max]="maxDaysBefore" [autofocus]="true"
-                                           [suffix]="newDays(row.setting) === 1 ? ' day' : ' days'"
+                                           [suffix]="daysSuffix(newDays(row.setting))"
                                            [ariaLabel]="'Days before, for ' + row.label" size="small"
                                            inputStyleClass="w-24 app-num"
                                            (keydown.enter)="finishAdding(row.setting)"
@@ -59,11 +59,7 @@
                 </div>
             </div>
         }
-        <div class="flex flex-wrap justify-end gap-3 px-5 py-4">
-            <p-button label="Cancel" severity="secondary" [outlined]="true" [disabled]="!$changed() || saving()"
-                      (onClick)="cancel()"/>
-            <p-button label="Save changes" [loading]="saving()" [disabled]="!$changed() || $invalid() || saving()"
-                      (onClick)="saveChanges()"/>
-        </div>
+        <app-settings-actions [changed]="$changed()" [invalid]="$invalid()" [saving]="saving()"
+                              (cancel)="cancel()" (save)="saveChanges()"/>
     }
 </div>

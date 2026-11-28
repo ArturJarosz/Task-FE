@@ -1,4 +1,6 @@
 import {addDays, addMonths, differenceInCalendarDays, differenceInCalendarMonths, format, parseISO, startOfDay, startOfMonth} from "date-fns";
+import {relativeDayLabel} from "../../shared/utils/date-utils";
+import {plural} from "../../shared/utils/label-utils";
 
 // The month axis and bars shared by the project timeline tab and the projects timeline view (DESIGN_GUIDELINES.md,
 // "Project timeline tab")
@@ -160,7 +162,7 @@ export class TimelineScale {
         let pastDeadline = this.pastDeadline(span.start, barEnd, deadline);
         let toDeadline = this.toDeadline(span.open, barEnd, deadline);
         // The dates are in the bar's tooltip, so the bar only says how long it is, or when it starts
-        let label = notStarted ? `Starts ${relativeDays(span.start, this.today).toLowerCase()}` : `${dayCount(days)}${span.open ? ' so far' : ''}`;
+        let label = notStarted ? `Starts ${relativeDayLabel(span.start, this.today)}` : `${dayCount(days)}${span.open ? ' so far' : ''}`;
         let placement = this.placeLabel(left, width, label, toDeadline?.width ?? 0, markers);
         return {...span, days, left, width, label, labelAt: placement.at, labelLeft: placement.left, labelPad: placement.pad, pastDeadline, toDeadline};
     }
@@ -242,21 +244,7 @@ export function toDay(value?: string): Date | undefined {
 
 // "1 day", "12 days"
 export function dayCount(days: number): string {
-    return days === 1 ? '1 day' : `${days} days`;
-}
-
-export function relativeDays(date: Date, today: Date): string {
-    let days = differenceInCalendarDays(date, today);
-    if (days === 0) {
-        return 'Today';
-    }
-    if (days === 1) {
-        return 'Tomorrow';
-    }
-    if (days === -1) {
-        return 'Yesterday';
-    }
-    return days > 0 ? `In ${days} days` : `${-days} days ago`;
+    return plural(days, 'day');
 }
 
 // What a bar's tooltip says, as one line for its aria-label, so keyboard and screen reader users get the dates too:

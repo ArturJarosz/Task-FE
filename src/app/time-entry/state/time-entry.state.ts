@@ -89,7 +89,8 @@ export const TimeEntryStore = signalStore(
             taskStore.refreshTask(task.taskId);
             stageStore.refreshStage();
             stageStore.refreshStages();
-            projectStore.setProjectNeedsRefresh();
+            // Logged time also changes the health the project and the list show
+            projectStore.setProjectHealthNeedsRefresh();
             projectTimeSummaryStore.setTimeSummaryNeedsRefresh();
         };
         const duration = (timeEntry: TimeEntry) => formatDuration(timeEntry.durationMinutes, locale);

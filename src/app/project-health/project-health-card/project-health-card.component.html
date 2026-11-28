@@ -1,0 +1,32 @@
+<!-- In the main column of the project overview: the areas wrap by the card's own width (two columns from 36rem, four
+     from 64rem), not the screen's -->
+<section class="@container app-card overflow-hidden">
+    <div class="app-card-header">
+        <h3 class="app-card-title">Project health</h3>
+        <app-project-health-tag [health]="health()"/>
+    </div>
+    @if (health()) {
+        <div class="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-4">
+            @for (area of $areas(); track area.area) {
+                <div class="min-w-0 px-6 py-4 border-t border-gray-200 @xl:even:border-l @5xl:border-l @5xl:first:border-l-0">
+                    <h4 class="flex items-center gap-2 m-0 mb-1 text-sm font-semibold text-gray-800">
+                        <i [class]="area.icon + ' ' + area.colorClass" aria-hidden="true"></i>{{ area.label }}
+                    </h4>
+                    <ul class="list-none m-0 p-0">
+                        @for (check of area.checks; track check.type) {
+                            <li class="py-2 text-sm">
+                                <app-project-health-check [check]="check" (editContract)="editContract.emit()"/>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    } @else {
+        <div class="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-4 gap-6 px-6 pb-6" aria-busy="true" aria-label="Loading project health">
+            @for (column of [1, 2, 3, 4]; track column) {
+                <p-skeleton height="7rem"/>
+            }
+        </div>
+    }
+</section>
