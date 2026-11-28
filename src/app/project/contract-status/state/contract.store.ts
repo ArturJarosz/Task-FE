@@ -32,9 +32,8 @@ export const ContractStore = signalStore(
          financialDataStore = inject(FinancialDataStore), timeSummaryStore = inject(ProjectTimeSummaryStore)) => {
         const save = (request: Observable<Contract>, onSaved: (saved: Contract) => void, afterSave?: () => void) =>
             runSave(request, saving => patchState(store, {saving}), saved => {
-                projectStore.setProjectNeedsRefresh();
-                // The list shows the contract's status and value too
-                projectStore.setProjectsNeedRefresh();
+                // The project and the list show the contract's status and value, and the health it changes
+                projectStore.setProjectHealthNeedsRefresh();
                 // The rates per hour divide the contract value and the net value
                 timeSummaryStore.setTimeSummaryNeedsRefresh();
                 onSaved(saved);

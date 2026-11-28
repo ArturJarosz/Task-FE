@@ -8,6 +8,17 @@
         <p-toggleswitch inputId="darkMode" [ngModel]="$darkMode()" (ngModelChange)="onDarkModeChange($event)"/>
     </div>
 
+    <!-- Font size -->
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2.5 border-b border-gray-100">
+        <div class="min-w-0">
+            <label id="fontSizeLabel" for="fontSize" class="font-medium text-gray-800">Font size</label>
+            <p id="fontSizeHint" class="m-0 text-xs text-gray-500">Normal shows smaller text, so more fits on the screen</p>
+        </div>
+        <p-select inputId="fontSize" class="w-40 shrink-0" [options]="fontSizes" optionLabel="label" optionValue="value"
+                  [ngModel]="$fontSize()" (onChange)="onFontSizeChange($event.value)" ariaLabelledBy="fontSizeLabel"
+                  appendTo="body"/>
+    </div>
+
     @if (loadFailed) {
         <app-empty-state icon="pi pi-exclamation-triangle" title="Couldn't load the brand color"
                          text="Check your connection and try again.">

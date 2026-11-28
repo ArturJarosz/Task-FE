@@ -42,13 +42,20 @@
 @theme static {
   --font-sans: 'Outfit', system-ui, sans-serif;
 
-  /* Text one step larger than Tailwind's defaults (Outfit reads small); spacing is unchanged */
+  /* Text one step larger than Tailwind's defaults (Outfit reads small); spacing is unchanged. This is the Large font
+     size; .app-text-normal below switches back to Tailwind's defaults */
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.25rem;
   --text-sm: 1rem;
   --text-sm--line-height: 1.5rem;
   --text-base: 1.125rem;
   --text-base--line-height: 1.625rem;
+  /* Icons in a box of fixed size (a timeline marker, a legend swatch): the same in both font sizes, so they keep
+     fitting their box. Icons in a line of text use the text-* classes and follow the setting */
+  --text-icon-xs: 0.875rem;
+  --text-icon-xs--line-height: 1;
+  --text-icon-sm: 1rem;
+  --text-icon-sm--line-height: 1;
 
   --color-brand-50: var(--app-brand-50);
   --color-brand-100: var(--app-brand-100);
@@ -132,9 +139,26 @@
      Items inside a segmented frame (2px padding) use h-control-inner. The PrimeNG preset uses the same value. */
   --spacing-control: 2.5rem;
   --spacing-control-inner: calc(var(--spacing-control) - 0.25rem);
+  /* The line every control's text sits on, and the padding that makes the control --spacing-control tall around it
+     and its 1px border (the PrimeNG preset uses both), so the height doesn't depend on the font size setting */
+  --control-line-height: 1.5rem;
+  --control-padding-y: calc((var(--spacing-control) - var(--control-line-height) - 2px) / 2);
 
   /* Gutter (gap-gutter): the space between cards and between grid columns of cards */
   --spacing-gutter: 1rem;
+}
+
+/* ---------- Font size ----------
+   The FONT_SIZE user configuration (Settings › Appearance). Large, the default, is the @theme scale above; Normal,
+   <html class="app-text-normal"> (ThemeService), puts back Tailwind's default sizes. Body text, controls, tables,
+   tags and charts read these variables, so they follow; headings (text-xl and up), spacing and control heights stay. */
+.app-text-normal {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
 }
 
 /* ---------- Dark mode ----------
@@ -215,10 +239,11 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Body text is text-sm: 16px, or 14px with the Normal font size */
 body {
   font-family: 'Outfit', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
   color: var(--color-gray-800);
   background: var(--color-gray-50);
   -webkit-font-smoothing: antialiased;
@@ -233,7 +258,7 @@ body {
   background-repeat: no-repeat;
 }
 
-/* PrimeNG: inherit Outfit and use 16px text in controls and tables. In the components layer: above PrimeNG's own
+/* PrimeNG: inherit Outfit and use body-size text (text-sm) in controls and tables. In the components layer: above PrimeNG's own
    styles (the primeng layer), below Tailwind utilities, so a text-* class on a cell or control still wins. */
 @layer components {
   .p-component,
@@ -246,16 +271,24 @@ body {
   }
   .p-inputtext,
   .p-select-label,
+  .p-multiselect-label,
   .p-button-label,
   .p-datatable .p-datatable-thead > tr > th,
   .p-datatable .p-datatable-tbody > tr > td {
-    font-size: 1rem;
+    font-size: var(--text-sm);
   }
-  /* Fixed line height, so the preset's padding gives the control height whatever the inherited line height is */
+  /* Controls own their line height, so the preset's padding gives them the control height whatever line height the
+     page around them has (a text-* class, the Normal font size). Set on each control's root, so its label, value and
+     icon-only form inherit it */
   .p-inputtext,
-  .p-select-label,
-  .p-button-label {
-    line-height: 1.5rem;
+  .p-select,
+  .p-multiselect,
+  .p-button {
+    line-height: var(--control-line-height);
+  }
+  /* A tag with only an icon (or a projected label) keeps no empty label beside it */
+  .p-tag-label:empty {
+    display: none;
   }
   /* Outline buttons get the inputs' small shadow; their brand outline and text come from the preset */
   .p-button-outlined.p-button-secondary {
@@ -542,6 +575,24 @@ body {
     @apply text-xs;
   }
 
+  /* Tooltip with details on a card surface (the health of a project in a list): like a popover, but open on hover and
+     focus, so a click on it still opens the row */
+  .app-details-tooltip {
+    --p-tooltip-background: var(--color-white);
+    --p-tooltip-color: var(--color-gray-800);
+    --p-tooltip-padding: 1rem;
+    --p-tooltip-border-radius: 0.75rem;
+    --p-tooltip-shadow: var(--shadow-card);
+    --p-tooltip-max-width: 24rem;
+    @apply text-xs;
+  }
+  .app-details-tooltip .p-tooltip-text {
+    @apply border border-gray-200;
+  }
+  .app-details-tooltip .p-tooltip-arrow {
+    @apply hidden;
+  }
+
   /* Title of a tooltip with more lines under it (chart tooltips, field help): bold, then a line in the text colour at
      25%, so it works on any tooltip surface and in both themes. Chart.js tooltips draw the same line (chart-tooltip.ts) */
   .app-tooltip-title {
@@ -569,7 +620,7 @@ body {
   --fc-event-bg-color: var(--app-brand-500);
   --fc-event-border-color: var(--app-brand-500);
   --fc-event-text-color: var(--app-brand-contrast);
-  font-size: 0.9375rem;
+  @apply text-sm;
   color: var(--color-gray-700);
 }
 .app-calendar .fc .fc-toolbar.fc-header-toolbar {

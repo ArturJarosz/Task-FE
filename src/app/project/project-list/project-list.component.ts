@@ -15,6 +15,9 @@ import {CurrencyPipe} from "@angular/common";
 import {EmptyStateComponent, NotSetComponent} from "../../shared";
 import {statusSeverity} from "../../shared/status-severity";
 import {architectName, clientName} from "../project-filter/project-filter";
+import {phoneLayout} from "../../shared/utils/breakpoint";
+import {ProjectHealthBadgeComponent} from "../../project-health/project-health-badge/project-health-badge.component";
+import {ProjectHealthTagComponent} from "../../project-health/project-health-tag/project-health-tag.component";
 import {ThreeStepSortDirective} from "../../shared/sort-rows/three-step-sort.directive";
 
 const NOT_FOUND_INITIAL = '?';
@@ -25,7 +28,7 @@ const NOT_FOUND_INITIAL = '?';
     styleUrls: ['./project-list.component.less'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [ThreeStepSortDirective, TableModule, ButtonModule, TagModule, MenuModule, RouterLink, TooltipModule, CurrencyPipe, EmptyStateComponent, NotSetComponent]
+    imports: [ProjectHealthBadgeComponent, ProjectHealthTagComponent, ThreeStepSortDirective, TableModule, ButtonModule, TagModule, MenuModule, RouterLink, TooltipModule, CurrencyPipe, EmptyStateComponent, NotSetComponent]
 })
 export class ProjectListComponent {
     readonly avatarColor = avatarColor;
@@ -43,6 +46,8 @@ export class ProjectListComponent {
     deleteProjectEvent: EventEmitter<ProjectDto> = new EventEmitter<ProjectDto>();
 
     protected readonly statusSeverity = statusSeverity;
+    // The health is a tag under the name on a phone and a badge in its column otherwise; each is built only where shown
+    protected readonly $phone = phoneLayout();
     @Output()
     sortChange: EventEmitter<TableSort | null> = new EventEmitter<TableSort | null>();
 

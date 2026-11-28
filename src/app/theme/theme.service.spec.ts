@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 
-import {DARK_MODE_CLASS, ThemeService} from './theme.service';
+import {DARK_MODE_CLASS, NORMAL_FONT_SIZE_CLASS, ThemeService} from './theme.service';
 import {provideTestDependencies} from '../../testing/test-providers';
 import {SystemParameterStore} from '../settings/state';
 import {patchState} from '@ngrx/signals';
@@ -8,6 +8,7 @@ import {unprotected} from '@ngrx/signals/testing';
 import {HttpTestingController} from '@angular/common/http/testing';
 import {UserStore} from '../shared/user/state';
 import {ThemeMode} from '../generated/models/theme-mode';
+import {FontSize} from '../generated/models/font-size';
 import {User} from '../generated/models/user';
 import {UserConfiguration} from '../generated/models/user-configuration';
 import {UserConfigurationName} from '../generated/models/user-configuration-name';
@@ -23,11 +24,13 @@ describe('ThemeService', () => {
         TestBed.tick();
     };
     const themeMode = (value: ThemeMode): UserConfiguration => ({name: UserConfigurationName.THEME_MODE, value});
+    const FONT_SIZE_URL = '/users/current/configurations/FONT_SIZE';
+    const fontSize = (value: FontSize): UserConfiguration => ({name: UserConfigurationName.FONT_SIZE, value});
+    const STORAGE_KEYS = ['task.theme.mode', 'task.theme.modeUser', 'task.theme.fontSize', 'task.theme.fontSizeUser',
+        'task.theme.brandColor'];
 
     beforeEach(() => {
-        localStorage.removeItem('task.theme.mode');
-        localStorage.removeItem('task.theme.modeUser');
-        localStorage.removeItem('task.theme.brandColor');
+        STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
         TestBed.configureTestingModule({providers: provideTestDependencies()});
         service = TestBed.inject(ThemeService);
         root = document.documentElement;
@@ -38,10 +41,9 @@ describe('ThemeService', () => {
         httpTesting.verify();
         patchState(unprotected(TestBed.inject(UserStore)), {currentUser: null, configurations: null});
         service.setMode('light');
+        service.setFontSize(FontSize.LARGE);
         service.setBrandColor('#415cc8');
-        localStorage.removeItem('task.theme.mode');
-        localStorage.removeItem('task.theme.modeUser');
-        localStorage.removeItem('task.theme.brandColor');
+        STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
     });
 
     it('should start in light mode with the default brand color when nothing is stored', () => {
@@ -176,14 +178,15 @@ describe('ThemeService', () => {
         expect(root.style.getPropertyValue('--app-brand-500')).toBe('#0f766e');
     });
 
-    it('should report the painted colors so charts can rebuild', () => {
+    it('should report the painted theme so charts can rebuild', () => {
         service.setMode('dark');
+        service.setFontSize(FontSize.NORMAL);
         service.previewBrandColor('#dc2626');
 
-        expect(service.$appliedColors()).toEqual({mode: 'dark', brandColor: '#dc2626'});
+        expect(service.$appliedTheme()).toEqual({mode: 'dark', brandColor: '#dc2626', fontSize: FontSize.NORMAL});
 
         service.resetPreview();
-        expect(service.$appliedColors().brandColor).toBe('#415cc8');
+        expect(service.$appliedTheme().brandColor).toBe('#415cc8');
     });
 
     it('should apply the theme color system parameter once it loads', () => {
@@ -195,5 +198,57 @@ describe('ThemeService', () => {
 
         expect(service.$brandColor()).toBe('#7c3aed');
         expect(root.style.getPropertyValue('--app-brand-500')).toBe('#7c3aed');
+    });
+    it('should start with the large font size when nothing is stored', () => {
+        service.init();
+
+        expect(service.$fontSize()).toBe(FontSize.LARGE);
+        expect(root.classList).not.toContain(NORMAL_FONT_SIZE_CLASS);
+    });
+
+    it('should restore the stored font size', () => {
+        localStorage.setItem('task.theme.fontSize', FontSize.NORMAL);
+
+        service.init();
+
+        expect(service.$fontSize()).toBe(FontSize.NORMAL);
+        expect(root.classList).toContain(NORMAL_FONT_SIZE_CLASS);
+    });
+
+    it('should switch to the normal font size and save it as the FONT_SIZE configuration of the current user', () => {
+        loadUser({id: 7, username: 'anna'}, [themeMode(ThemeMode.LIGHT)]);
+
+        service.setFontSize(FontSize.NORMAL);
+
+        expect(root.classList).toContain(NORMAL_FONT_SIZE_CLASS);
+        expect(localStorage.getItem('task.theme.fontSize')).toBe(FontSize.NORMAL);
+        let request = httpTesting.expectOne(request => request.url.endsWith(FONT_SIZE_URL));
+        expect(request.request.method).toBe('PUT');
+        expect(request.request.body).toEqual(fontSize(FontSize.NORMAL));
+        request.flush(fontSize(FontSize.NORMAL));
+        httpTesting.expectNone(request => request.url.endsWith(THEME_MODE_URL));
+    });
+
+    it('should apply the font size saved for the user when their settings load', () => {
+        service.init();
+
+        loadUser({id: 7, username: 'anna'}, [themeMode(ThemeMode.DARK), fontSize(FontSize.NORMAL)]);
+
+        expect(service.$fontSize()).toBe(FontSize.NORMAL);
+        expect(service.$mode()).toBe('dark');
+        expect(root.classList).toContain(NORMAL_FONT_SIZE_CLASS);
+        httpTesting.expectNone(request => request.url.endsWith(FONT_SIZE_URL));
+    });
+
+    it('should not hand the browser font size of another user to a user who has none saved', () => {
+        localStorage.setItem('task.theme.fontSize', FontSize.NORMAL);
+        localStorage.setItem('task.theme.fontSizeUser', '3');
+        service.init();
+
+        loadUser({id: 7, username: 'anna'}, []);
+
+        expect(service.$fontSize()).toBe(FontSize.LARGE);
+        expect(root.classList).not.toContain(NORMAL_FONT_SIZE_CLASS);
+        httpTesting.expectNone(request => request.url.endsWith(FONT_SIZE_URL));
     });
 });

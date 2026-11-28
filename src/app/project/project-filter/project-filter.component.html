@@ -45,12 +45,18 @@
                            [ngModel]="filter.contractStatuses" (ngModelChange)="set('contractStatuses', $event ?? [])"
                            [showToggleAll]="false" placeholder="Any status" appendTo="body" [fluid]="true"/>
         </div>
-        <div class="flex items-center gap-3">
+        <div>
+            <label for="projectFilterHealth" class="app-form-label">Health</label>
+            <p-multiselect inputId="projectFilterHealth" [options]="healthLevels" optionLabel="label" optionValue="id"
+                           [ngModel]="filter.healthLevels" (ngModelChange)="set('healthLevels', $event ?? [])"
+                           [showToggleAll]="false" placeholder="Any health" appendTo="body" [fluid]="true"/>
+        </div>
+        <div class="flex items-center gap-3 sm:self-end sm:h-control">
             <p-toggleswitch inputId="projectFilterPastDeadline"
                             [ngModel]="filter.pastDeadlineOnly" (ngModelChange)="set('pastDeadlineOnly', $event)"/>
             <label for="projectFilterPastDeadline" class="text-sm font-medium text-gray-700">Past deadline only</label>
         </div>
-        <div class="flex items-center sm:justify-end">
+        <div class="flex items-center sm:col-span-2 sm:justify-end">
             <p-button label="Clear filters" [text]="true" severity="secondary" [disabled]="activeCount === 0" (onClick)="clear()"/>
         </div>
     </div>

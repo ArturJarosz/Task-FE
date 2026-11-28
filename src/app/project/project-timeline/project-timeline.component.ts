@@ -13,7 +13,8 @@ import {EmptyStateComponent, KpiCardComponent, NotSetComponent} from "../../shar
 import {resolveLabel} from "../../shared/utils/label-utils";
 import {updateAtMidnight} from "../../shared/utils/date-utils";
 import {isDeposit} from "../../finance/installment/installment-utils";
-import {END_BEFORE_START, LabelSpot, MIN_CHART_WIDTH_PX, TimelineScale, TimelineSpan, TimelineStretch, TimelineTick, barLabel, dayCount, emptySpan, endsBeforeStart, isDate, relativeDays, spanOf, toDay} from "../timeline/timeline-scale";
+import {END_BEFORE_START, LabelSpot, MIN_CHART_WIDTH_PX, TimelineScale, TimelineSpan, TimelineStretch, TimelineTick, barLabel, dayCount, emptySpan, endsBeforeStart, isDate, spanOf, toDay} from "../timeline/timeline-scale";
+import {relativeDayLabel} from "../../shared/utils/date-utils";
 
 export type {LabelPlacement, LabelSpot, TimelineSpan, TimelineStretch, TimelineTick} from "../timeline/timeline-scale";
 
@@ -251,7 +252,7 @@ export class ProjectTimelineComponent implements OnChanges {
 
     // After a date in a KPI card: "175 days ago", "in 5 days", "today"
     relativeDays(date?: Date): string {
-        return date ? relativeDays(date, this.today).toLowerCase() : '';
+        return date ? relativeDayLabel(date, this.today) : '';
     }
 
     // The bar maths lives in TimelineScale, shared with the projects timeline view

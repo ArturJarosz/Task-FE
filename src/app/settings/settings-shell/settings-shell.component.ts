@@ -30,6 +30,8 @@ import {AppearanceSettingsComponent} from "../appearance-settings/appearance-set
 import {GoogleCalendarSettingsComponent} from "../google-calendar-settings/google-calendar-settings.component";
 import {NotificationSettingsComponent} from "../../notification/notification-settings/notification-settings.component";
 import {NotificationSettingsStore} from "../../notification/state/notification-settings.state";
+import {ProjectHealthSettingsComponent} from "../../project-health/project-health-settings/project-health-settings.component";
+import {ProjectHealthSettingsStore} from "../../project-health/state/project-health-settings.state";
 import {GoogleCalendarSharesComponent} from "../google-calendar-shares/google-calendar-shares.component";
 import {CalendarShare} from "../../generated/models/calendar-share";
 import {GoogleCalendarConnectionStatus} from "../../generated/models/google-calendar-connection-status";
@@ -78,7 +80,7 @@ interface NamedEntrySection {
         AppearanceSettingsComponent, GoogleCalendarSettingsComponent, GoogleCalendarSharesComponent, ConfirmDialogModule,
         RouterLink, RouterLinkActive, NamedEntryListComponent, EditNamedEntryComponent, ButtonModule,
         ArchitectAccountListComponent, LinkAccountComponent, SelectModule, FormsModule, RoleListComponent,
-        EditRoleComponent, UserRoleListComponent, EditUserRolesComponent, NotificationSettingsComponent]
+        EditRoleComponent, UserRoleListComponent, EditUserRolesComponent, NotificationSettingsComponent, ProjectHealthSettingsComponent]
 })
 export class SettingsShellComponent {
     readonly systemParameterStore = inject(SystemParameterStore);
@@ -89,6 +91,7 @@ export class SettingsShellComponent {
     readonly userStore = inject(UserStore);
     readonly roleStore = inject(RoleStore);
     readonly notificationSettingsStore = inject(NotificationSettingsStore);
+    readonly projectHealthSettingsStore = inject(ProjectHealthSettingsStore);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly confirmationService = inject(ConfirmationService);
@@ -212,6 +215,12 @@ export class SettingsShellComponent {
             if (this.$section()?.key === 'notifications') {
                 // Every visit, as saving them on another device changes them
                 untracked(() => this.notificationSettingsStore.loadSettings({}));
+            }
+        });
+        effect(() => {
+            if (this.$section()?.key === 'project-health') {
+                // Every visit, as anyone in the office can change them
+                untracked(() => this.projectHealthSettingsStore.loadSettings());
             }
         });
         effect(() => {

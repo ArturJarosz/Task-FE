@@ -4,7 +4,7 @@
     <li class="flex items-center gap-2 sm:hidden"><span class="w-4 h-2.5 rounded-sm bg-(--app-brand-500)" aria-hidden="true"></span>Project</li>
     <li class="flex items-center gap-2"><span class="app-past-deadline w-4 h-2.5 rounded-sm" aria-hidden="true"></span>Past deadline</li>
     @if (anyDateError) {
-        <li class="flex items-center gap-2"><span class="flex items-center justify-center w-3 h-3 text-error-600" aria-hidden="true"><i class="pi pi-exclamation-triangle text-[12px]"></i></span>Date error</li>
+        <li class="flex items-center gap-2"><span class="flex items-center justify-center w-3.5 h-3.5 text-error-600" aria-hidden="true"><i class="pi pi-exclamation-triangle text-icon-xs"></i></span>Date error</li>
     }
 </ul>
 
@@ -12,7 +12,7 @@
 <ng-template #dateErrorMarker let-text let-left="left">
     <span class="absolute top-1/2 z-20 flex items-center justify-center w-5 h-5 -ml-2.5 -translate-y-1/2 rounded-full bg-white text-error-600 cursor-default"
           [style.left.%]="left" tabindex="0" role="img"
-          [attr.aria-label]="text" [pTooltip]="text" tooltipPosition="top" tooltipStyleClass="app-chart-tooltip"><i class="pi pi-exclamation-triangle text-[16px]" aria-hidden="true"></i></span>
+          [attr.aria-label]="text" [pTooltip]="text" tooltipPosition="top" tooltipStyleClass="app-chart-tooltip"><i class="pi pi-exclamation-triangle text-icon-sm" aria-hidden="true"></i></span>
 </ng-template>
 
 <!-- One row's bar, drawn like the bars of the project timeline tab. kind: 'contract' (grey, with a deadline) or 'project' (brand) -->

@@ -32,6 +32,7 @@ import {ConfigurationRestService, ConfigurationRestServiceImpl} from './shared/c
 import {UserRestService, UserRestServiceImpl} from './shared/user/rest/user-rest.service';
 import {ReleaseNoteRestService, ReleaseNoteRestServiceImpl} from './shared/release-note/rest/release-note-rest.service';
 import {NotificationRestService, NotificationRestServiceImpl} from './notification/rest/notification-rest.service';
+import {ProjectHealthRestService, ProjectHealthRestServiceImpl} from './project-health/rest/project-health-rest.service';
 import {BreadcrumbService, BreadcrumbServiceImpl} from './shared/breadcrumb/breadcrumb.service';
 import {ClientRestService, ClientRestServiceImpl} from './client/rest/client-rest.service';
 import {ArchitectRestService, ArchitectRestServiceImpl} from './architect/rest/architect-rest.service';
@@ -99,6 +100,7 @@ export const appConfig: ApplicationConfig = {
         {provide: UserRestService, useClass: UserRestServiceImpl},
         {provide: ReleaseNoteRestService, useClass: ReleaseNoteRestServiceImpl},
         {provide: NotificationRestService, useClass: NotificationRestServiceImpl},
+        {provide: ProjectHealthRestService, useClass: ProjectHealthRestServiceImpl},
         {provide: BreadcrumbService, useClass: BreadcrumbServiceImpl},
         {provide: ClientRestService, useClass: ClientRestServiceImpl},
         {provide: ArchitectRestService, useClass: ArchitectRestServiceImpl},

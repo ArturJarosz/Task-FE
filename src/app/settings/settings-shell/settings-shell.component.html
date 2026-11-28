@@ -60,6 +60,20 @@
                                            (retry)="notificationSettingsStore.loadSettings({})"/>
             </section>
         }
+        @case ('project-health') {
+            <section class="app-card overflow-hidden min-w-0">
+                <div class="px-5 py-4">
+                    <h2 class="m-0 text-base font-semibold text-gray-800">Project health</h2>
+                    <p class="m-0 text-xs text-gray-500">Shared by everyone in the office</p>
+                </div>
+                <app-project-health-settings [settings]="projectHealthSettingsStore.settings()"
+                                             [loading]="projectHealthSettingsStore.settingsLoading()"
+                                             [loadFailed]="projectHealthSettingsStore.settingsLoadFailed()"
+                                             [saving]="projectHealthSettingsStore.saving()"
+                                             (save)="projectHealthSettingsStore.saveSettings($event)"
+                                             (retry)="projectHealthSettingsStore.loadSettings()"/>
+            </section>
+        }
         @case ('users') {
             <section class="app-card overflow-hidden min-w-0">
                 <div class="px-5 py-4">

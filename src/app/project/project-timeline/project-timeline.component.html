@@ -54,7 +54,7 @@
                 <ul class="list-none m-0 p-0 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-700" aria-label="Legend">
                     <li class="flex items-center gap-2"><span class="app-past-deadline w-4 h-2.5 rounded-sm" aria-hidden="true"></span>Past deadline</li>
                     @if (anyDateError) {
-                        <li class="flex items-center gap-2"><span class="flex items-center justify-center w-3 h-3 text-error-600" aria-hidden="true"><i class="pi pi-exclamation-triangle text-[12px]"></i></span>Date error</li>
+                        <li class="flex items-center gap-2"><span class="flex items-center justify-center w-3.5 h-3.5 text-error-600" aria-hidden="true"><i class="pi pi-exclamation-triangle text-icon-xs"></i></span>Date error</li>
                     }
                     <li class="flex items-center gap-2"><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><svg:circle cx="9" cy="9" r="9" class="fill-success-700"/><svg:path d="M5.5 9.2l2.3 2.3 4.7-4.8" fill="none" class="stroke-white" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Installment, paid</li>
                     <li class="flex items-center gap-2"><svg width="12" height="12" viewBox="0 0 18 18" aria-hidden="true"><svg:circle cx="9" cy="9" r="7.75" class="fill-white stroke-gray-500" stroke-width="2.5"/></svg>Installment, not paid</li>
@@ -88,7 +88,7 @@
             <ng-template #dateErrorMarker let-text let-left="left">
                 <span class="absolute top-1/2 z-20 flex items-center justify-center w-5 h-5 -ml-2.5 -translate-y-1/2 rounded-full bg-white text-error-600 cursor-default"
                       [style.left.%]="left" tabindex="0" role="img"
-                      [attr.aria-label]="text" [pTooltip]="text" tooltipPosition="top" tooltipStyleClass="app-chart-tooltip"><i class="pi pi-exclamation-triangle text-[16px]" aria-hidden="true"></i></span>
+                      [attr.aria-label]="text" [pTooltip]="text" tooltipPosition="top" tooltipStyleClass="app-chart-tooltip"><i class="pi pi-exclamation-triangle text-icon-sm" aria-hidden="true"></i></span>
             </ng-template>
 
             <!-- Inside the card padding, like the bar charts; it scrolls sideways within it -->

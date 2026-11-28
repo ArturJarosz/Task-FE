@@ -59,3 +59,13 @@ export function avatarColor(kind: 'client' | 'architect', id: number | null | un
     let colors = AVATAR_COLORS[kind];
     return colors[Math.abs(id) % colors.length];
 }
+
+// "1 day", "3 days": the count with the noun, plural with an "s"
+export function plural(count: number, noun: string): string {
+    return count === 1 ? `1 ${noun}` : `${count} ${noun}s`;
+}
+
+// Suffix of a days field: " day" after 1, " days" otherwise
+export function daysSuffix(days: number | null | undefined): string {
+    return days === 1 ? ' day' : ' days';
+}

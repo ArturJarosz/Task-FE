@@ -39,7 +39,7 @@ describe('TimeEntryStore', () => {
             refreshTask: spyOn(TestBed.inject(TaskStore), 'refreshTask'),
             refreshStage: spyOn(TestBed.inject(StageStore), 'refreshStage'),
             refreshStages: spyOn(TestBed.inject(StageStore), 'refreshStages'),
-            refreshProject: spyOn(TestBed.inject(ProjectStore), 'setProjectNeedsRefresh'),
+            refreshProject: spyOn(TestBed.inject(ProjectStore), 'setProjectHealthNeedsRefresh'),
             refreshTimeSummary: spyOn(TestBed.inject(ProjectTimeSummaryStore), 'setTimeSummaryNeedsRefresh'),
         };
     }

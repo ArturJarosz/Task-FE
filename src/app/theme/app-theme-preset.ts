@@ -51,10 +51,10 @@ export const AppThemePreset = definePreset(Aura, {
       shadow: 'none',
     },
 
-    // 40px controls with 16px text (line height fixed at 24px in styles.css)
+    // Controls are --spacing-control (40px) tall around a --control-line-height line, whatever the font size (styles.css)
     formField: {
       paddingX: '0.875rem',
-      paddingY: '0.4375rem', // 24px line + 2 x 7px + 2px border = 40px
+      paddingY: 'var(--control-padding-y)',
       borderRadius: '{border.radius.md}',
     },
 
@@ -129,14 +129,14 @@ export const AppThemePreset = definePreset(Aura, {
     button: {
       root: {
         paddingX: '1rem',
-        paddingY: '0.4375rem', // 24px line + 2 x 7px + 2px border = 40px = --spacing-control in styles.css
+        paddingY: 'var(--control-padding-y)', // the same 40px as the form fields
         borderRadius: '{border.radius.md}',
         iconOnlyWidth: 'var(--spacing-control)', // icon-only buttons are square
         // All buttons share one height: size="small" renders like the default size
         sm: {
-          fontSize: '1rem',
+          fontSize: 'var(--text-sm)', // body size, which the font size setting changes (styles.css)
           paddingX: '1rem',
-          paddingY: '0.4375rem',
+          paddingY: 'var(--control-padding-y)',
           iconOnlyWidth: 'var(--spacing-control)',
         },
       },
@@ -156,7 +156,7 @@ export const AppThemePreset = definePreset(Aura, {
       },
     },
 
-    // ~700px wide edit dialogs with 32px padding and a 24px title (DESIGN_GUIDELINES.md, "Edit dialog")
+    // ~700px wide edit dialogs with 32px padding and a 26px title (DESIGN_GUIDELINES.md, "Edit dialog")
     dialog: {
       root: { borderRadius: '24px' },
       header: { padding: '2rem 2rem 1.5rem 2rem', gap: '1rem' },
@@ -167,7 +167,7 @@ export const AppThemePreset = definePreset(Aura, {
 
     tag: {
       root: {
-        fontSize: '0.875rem',
+        fontSize: 'var(--text-xs)', // 14px, or 12px with the Normal font size
         fontWeight: '500',
         padding: '0.125rem 0.625rem',
         borderRadius: '{border.radius.md}', // 8px, the same corner as buttons

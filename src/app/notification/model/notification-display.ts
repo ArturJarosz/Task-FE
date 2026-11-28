@@ -1,4 +1,5 @@
 import {differenceInCalendarDays, format, parseISO} from "date-fns";
+import {formatDay, relativeDayLabel} from "../../shared/utils/date-utils";
 import {Notification} from "../../generated/models/notification";
 import {NotificationType} from "../../generated/models/notification-type";
 
@@ -102,21 +103,11 @@ export function notificationDate(notification: Notification): string {
     if (notification.dueDateTime) {
         return format(parseISO(notification.dueDateTime), 'dd.MM.yyyy, HH:mm');
     }
-    return notification.dueDate ? format(dueDay(notification), 'dd.MM.yyyy') : '';
+    return formatDay(notification.dueDate);
 }
 
 export function relativeDay(notification: Notification, today: Date): string {
-    const days = daysFromToday(notification, today);
-    if (days === 0) {
-        return 'today';
-    }
-    if (days === 1) {
-        return 'tomorrow';
-    }
-    if (days === -1) {
-        return 'yesterday';
-    }
-    return days > 0 ? `in ${days} days` : `${-days} days ago`;
+    return relativeDayLabel(dueDay(notification), today);
 }
 
 export function notificationRoute(notification: Notification): unknown[] {

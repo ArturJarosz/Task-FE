@@ -30,7 +30,7 @@ export interface UpdateTimeEntry$Params {
  * A unique identifier of the time entry
  */
   timeEntryId: number;
-
+  
     /**
      * Updated time entry data
      */

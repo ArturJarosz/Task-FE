@@ -10,6 +10,7 @@ import {MultiSelectModule} from "primeng/multiselect";
 import {DatePickerModule} from "primeng/datepicker";
 import {ToggleSwitchModule} from "primeng/toggleswitch";
 import {ConfigurationEntry} from "../../generated/models";
+import {HEALTH_LEVEL_OPTIONS} from "../../project-health/model/project-health-texts";
 import {activeFilters, EMPTY_FILTER, FilterOption, ProjectFilter} from "./project-filter";
 
 // The "Filter" button of the Projects card and its popover form; filters apply as they change
@@ -22,6 +23,8 @@ import {activeFilters, EMPTY_FILTER, FilterOption, ProjectFilter} from "./projec
         MultiSelectModule, DatePickerModule, ToggleSwitchModule]
 })
 export class ProjectFilterComponent {
+    protected readonly healthLevels = HEALTH_LEVEL_OPTIONS;
+
     @Input()
     filter: ProjectFilter = EMPTY_FILTER;
     @Input()

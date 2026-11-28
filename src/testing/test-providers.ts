@@ -32,6 +32,7 @@ import {ConfigurationRestService, ConfigurationRestServiceImpl} from '../app/sha
 import {UserRestService, UserRestServiceImpl} from '../app/shared/user/rest/user-rest.service';
 import {ReleaseNoteRestService, ReleaseNoteRestServiceImpl} from '../app/shared/release-note/rest/release-note-rest.service';
 import {NotificationRestService, NotificationRestServiceImpl} from '../app/notification/rest/notification-rest.service';
+import {ProjectHealthRestService, ProjectHealthRestServiceImpl} from '../app/project-health/rest/project-health-rest.service';
 import {BreadcrumbService, BreadcrumbServiceImpl} from '../app/shared/breadcrumb/breadcrumb.service';
 import {ClientRestService, ClientRestServiceImpl} from '../app/client/rest/client-rest.service';
 import {ArchitectRestService, ArchitectRestServiceImpl} from '../app/architect/rest/architect-rest.service';
@@ -89,6 +90,7 @@ export function provideTestDependencies(): (Provider | EnvironmentProviders)[] {
         {provide: UserRestService, useClass: UserRestServiceImpl},
         {provide: ReleaseNoteRestService, useClass: ReleaseNoteRestServiceImpl},
         {provide: NotificationRestService, useClass: NotificationRestServiceImpl},
+        {provide: ProjectHealthRestService, useClass: ProjectHealthRestServiceImpl},
         {provide: BreadcrumbService, useClass: BreadcrumbServiceImpl},
         {provide: ClientRestService, useClass: ClientRestServiceImpl},
         {provide: ArchitectRestService, useClass: ArchitectRestServiceImpl},

@@ -25,7 +25,7 @@ export interface CreateTimeEntry$Params {
  * A unique identifier of the task
  */
   taskId: number;
-
+  
     /**
      * New time entry data
      */
